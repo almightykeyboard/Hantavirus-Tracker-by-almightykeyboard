@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MV Hondius Hantavirus Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: #F5F3EF;
+    color: #1A1A1A;
+    padding: 1.5rem 1rem 3rem;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* MASTHEAD */
+  .masthead {
+    border-top: 3px solid #A32D2D;
+    padding-top: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .masthead-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #A32D2D;
+    margin-bottom: .4rem;
+  }
+  .masthead-title {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #1A1A1A;
+    margin-bottom: .3rem;
+  }
+  .masthead-sub {
+    font-size: 12px;
+    color: #6B6B6B;
+    line-height: 1.5;
+  }
+  .updated {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    background: #1A1A1A;
+    color: #F5F3EF;
+    padding: 2px 8px;
+    border-radius: 2px;
+    margin-top: .5rem;
+  }
+
+  /* ALERT BANNER */
+  .alert {
+    background: #A32D2D;
+    color: #fff;
+    padding: 1rem 1.25rem;
+    border-radius: 4px;
+    margin-bottom: 1.25rem;
+  }
+  .alert-eye {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.6);
+    margin-bottom: .4rem;
+  }
+  .alert-h {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: .3rem;
+    line-height: 1.3;
+  }
+  .alert-s {
+    font-size: 12px;
+    color: rgba(255,255,255,.75);
+    line-height: 1.5;
+  }
+
+  /* STAT GRID */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+  .stat {
+    background: #fff;
+    border: 1px solid #E0DDD6;
+    border-radius: 4px;
+    padding: .85rem 1rem;
+  }
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #888;
+    margin-bottom: .3rem;
+  }
+  .stat-val {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1;
+    margin-bottom: .3rem;
+  }
+  .stat-val.red { color: #A32D2D; }
+  .stat-val.amber { color: #854F0B; }
+  .stat-val.blue { color: #185FA5; }
+  .stat-val.dark { color: #1A1A1A; }
+  .stat-note { font-size: 11px; color: #6B6B6B; line-height: 1.4; }
+  .stat-caveat { font-size: 11px; color: #854F0B; line-height: 1.4; margin-top: 3px; font-style: italic; }
+
+  /* INFO BOXES */
+  .infobox {
+    border-left: 3px solid #E0DDD6;
+    padding: .75rem 1rem;
+    margin-bottom: .75rem;
+    background: #fff;
+    border-radius: 0 4px 4px 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #3A3A3A;
+  }
+  .infobox.who { border-left-color: #185FA5; }
+  .infobox.ship { border-left-color: #3B6D11; }
+  .infobox.danger { border-left-color: #A32D2D; }
+  .infobox strong { font-weight: 600; color: #1A1A1A; }
+
+  /* SECTION HEADING */
+  .sec-h {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: #888;
+    border-bottom: 1px solid #E0DDD6;
+    padding-bottom: 6px;
+    margin: 1.5rem 0 .75rem;
+  }
+
+  /* COUNTRY TABLE */
+  .ctable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: #fff;
+    border: 1px solid #E0DDD6;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .ctable thead th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: #888;
+    background: #F5F3EF;
+    padding: 7px 10px;
+    text-align: left;
+    border-bottom: 1px solid #E0DDD6;
+    font-weight: 400;
+  }
+  .ctable tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #F0EDE7;
+    vertical-align: middle;
+    color: #1A1A1A;
+  }
+  .ctable tbody tr:last-child td { border-bottom: none; }
+  .ctable tbody tr:hover { background: #FAFAF8; }
+
+  /* PILLS */
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 2px;
+    padding: 2px 7px;
+    white-space: nowrap;
+  }
+  .p-red { background: #FCEBEB; color: #791F1F; }
+  .p-amber { background: #FAEEDA; color: #633806; }
+  .p-blue { background: #E6F1FB; color: #0C447C; }
+  .p-gray { background: #F1EFE8; color: #5F5E5A; }
+  .p-green { background: #EAF3DE; color: #27500A; }
+  .new-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    background: #1A1A1A;
+    color: #fff;
+    padding: 1px 5px;
+    border-radius: 2px;
+    margin-left: 4px;
+    vertical-align: middle;
+    letter-spacing: .05em;
+  }
+
+  /* NEWS ITEMS */
+  .news-item {
+    border-left: 2px solid #E0DDD6;
+    padding: 6px 0 6px 12px;
+    margin-bottom: 10px;
+  }
+  .news-item.sg { border-left-color: #A32D2D; }
+  .news-item.intl { border-left-color: #185FA5; }
+  .news-item.fresh { border-left-color: #3B6D11; }
+  .news-date {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: #888;
+    margin-bottom: 3px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+  .news-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    margin-right: 6px;
+    letter-spacing: .06em;
+  }
+  .tag-sg { color: #A32D2D; }
+  .tag-intl { color: #185FA5; }
+  .tag-fresh { color: #3B6D11; }
+  .news-body {
+    font-size: 13px;
+    color: #3A3A3A;
+    line-height: 1.6;
+  }
+
+  /* GAP BOX */
+  .gap-box {
+    background: #FFFBF0;
+    border: 1px solid #EF9F27;
+    border-left: 3px solid #EF9F27;
+    border-radius: 0 4px 4px 0;
+    padding: .85rem 1rem;
+    margin-bottom: 10px;
+  }
+  .gap-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #854F0B;
+    margin-bottom: .4rem;
+    font-weight: 500;
+  }
+  .gap-body {
+    font-size: 13px;
+    color: #633806;
+    line-height: 1.6;
+  }
+
+  /* TABLE NOTE */
+  .table-note {
+    font-size: 11px;
+    color: #888;
+    margin-top: 6px;
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 2rem;
+    padding-top: .75rem;
+    border-top: 1px solid #E0DDD6;
+    font-size: 11px;
+    color: #888;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <p class="masthead-label">&#x25CF; Live tracker</p>
+  <h1 class="masthead-title">MV Hondius Hantavirus Outbreak</h1>
+  <p class="masthead-sub">First case: 6 April 2026 &middot; Origin: Andes virus &middot; Vessel: Dutch expedition ship, Ushuaia to Tenerife</p>
+  <span class="updated">Updated 9 May 2026</span>
+</div>
+
+<!-- ALERT -->
+<div class="alert">
+  <p class="alert-eye">&#x26A0; Active outbreak</p>
+  <p class="alert-h">First case: 6 April 2026 (Day 1) &mdash; 1 person infected</p>
+  <p class="alert-s">Index case: Dutch national, symptomatic onset ~6 Apr after birdwatching in Argentina &middot; First death aboard: 11 April 2026</p>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <p class="stat-label">Total cases</p>
+    <p class="stat-val blue">9</p>
+    <p class="stat-note">6 confirmed &middot; 3 suspected<br>(Sky News / UKSHA, 8 May)</p>
+  </div>
+  <div class="stat">
+    <p class="stat-label">Total deaths</p>
+    <p class="stat-val red">3</p>
+    <p class="stat-note">1 confirmed hantavirus<br>2 under investigation</p>
+  </div>
+  <div class="stat">
+    <p class="stat-label">CFR (confirmed only)</p>
+    <p class="stat-val amber">20%</p>
+    <p class="stat-note">1 confirmed death &divide; 6 confirmed cases</p>
+    <p class="stat-caveat">3-death total cannot be used for CFR &mdash; 2 causes unattributed</p>
+  </div>
+  <div class="stat">
+    <p class="stat-label">Still aboard</p>
+    <p class="stat-val dark">~84</p>
+    <p class="stat-note">23 nationalities &middot; 38 Filipino crew &mdash; all unaffected</p>
+  </div>
+</div>
+
+<!-- WHO BOX -->
+<div class="infobox who">
+  <strong>WHO assessment (8 May):</strong> Overall public health risk <strong>LOW</strong>. No widespread transmission risk. No expectation of large epidemic. More cases possible within 1&ndash;6 week incubation window. WHO has deployed an expert aboard; 2,500 diagnostic kits dispatched from Argentina to 5-country lab network.
+</div>
+
+<!-- SHIP STATUS -->
+<div class="infobox ship">
+  <strong>Ship status (9 May):</strong> MV Hondius docking at Granadilla port, Tenerife today. WHO-led medical teams on standby. Each passenger and crew member will be individually assessed. Americans to be repatriated via dedicated CDC-coordinated flight. One body still aboard.
+</div>
+
+<!-- COUNTRY TABLE -->
+<p class="sec-h">Cases &amp; deaths by country</p>
+<table class="ctable">
+  <thead>
+    <tr>
+      <th>Country</th>
+      <th>Cases</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>&#x1F1F3;&#x1F1F1; Netherlands</td>
+      <td><span class="pill p-amber">2 cases</span></td>
+      <td><span class="pill p-red">1 death &dagger;</span></td>
+    </tr>
+    <tr>
+      <td>&#x1F1E9;&#x1F1EA; Germany</td>
+      <td><span class="pill p-amber">1 case</span></td>
+      <td><span class="pill p-amber">1 death &Dagger;</span></td>
+    </tr>
+    <tr>
+      <td>&#x1F1F3;&#x1F1F1; NL (aboard)</td>
+      <td><span class="pill p-gray">&mdash;</span></td>
+      <td><span class="pill p-amber">1 death &Dagger;</span></td>
+    </tr>
+    <tr>
+      <td>&#x1F1EC;&#x1F1E7; United Kingdom</td>
+      <td><span class="pill p-amber">1 case (ICU)</span></td>
+      <td><span class="pill p-gray">0 deaths</span></td>
+    </tr>
+    <tr>
+      <td>&#x1F1E8;&#x1F1ED; Switzerland</td>
+      <td><span class="pill p-amber">1 case</span></td>
+      <td><span class="pill p-gray">0 deaths</span></td>
+    </tr>
+    <tr>
+      <td>&#x1F1FF;&#x1F1E6; South Africa</td>
+      <td><span class="pill p-amber">1 confirmed</span></td>
+      <td><span class="pill p-gray">60+ contacts traced</span></td>
+    </tr>
+    <tr>
+      <td>&#x1F1F8;&#x1F1EC; Singapore</td>
+      <td><span class="pill p-blue">2 monitored</span></td>
+      <td><span class="pill p-gray">results pending</span></td>
+    </tr>
+    <tr>
+      <td>&#x1F1EB;&#x1F1F7; France <span class="new-tag">updated</span></td>
+      <td><span class="pill p-blue">8 contacts</span></td>
+      <td><span class="pill p-gray">1 mild symptoms</span></td>
+    </tr>
+    <tr>
+      <td>&#x1F1E8;&#x1F1E6; Canada <span class="new-tag">new</span></td>
+      <td><span class="pill p-blue">3 self-isolating</span></td>
+      <td><span class="pill p-gray">0 symptomatic</span></td>
+    </tr>
+    <tr>
+      <td>&#x1F1FA;&#x1F1F8; United States</td>
+      <td><span class="pill p-blue">5+ states monitored</span></td>
+      <td><span class="pill p-gray">no confirmed cases</span></td>
+    </tr>
+    <tr>
+      <td>&#x1F1F8;&#x1F1ED; Saint Helena</td>
+      <td><span class="pill p-amber">unconfirmed</span></td>
+      <td><span class="pill p-gray">under investigation</span></td>
+    </tr>
+  </tbody>
+</table>
+<p class="table-note">&dagger; Confirmed hantavirus death (Dutch female, South Africa, 26 Apr) &middot; &Dagger; Under investigation, cause not yet attributed to hantavirus</p>
+
+<!-- SINGAPORE -->
+<p class="sec-h">Singapore &mdash; latest</p>
+
+<div class="news-item sg">
+  <p class="news-date"><span class="news-tag tag-sg">SG</span>6&ndash;7 May 2026</p>
+  <p class="news-body">Two Singapore residents isolated at NCID. First: 67-year-old Singaporean male, arrived SG 2 May. Second: 65-year-old Singapore PR male, arrived SG 6 May. Both shared a flight from St Helena to Johannesburg on 25 Apr with a confirmed case.</p>
+</div>
+
+<div class="news-item sg">
+  <p class="news-date"><span class="news-tag tag-sg">SG</span>Status</p>
+  <p class="news-body">One has mild runny nose; one asymptomatic. Results pending. CDA protocol if negative: 30-day quarantine + repeat test + 45-day phone surveillance. CDA public risk assessment: low.</p>
+</div>
+
+<div class="gap-box">
+  <p class="gap-title">&#x26A0; Open evidentiary gap &mdash; 2&ndash;7 May 2026</p>
+  <p class="gap-body">The 67-year-old was in the Singapore community for 5&ndash;6 days before isolation. CDA was notified 4 May but publicly announced isolation only on 7 May. No public record confirms whether family, household contacts, or workplace colleagues were tested. CDA&rsquo;s own statement says tracing &ldquo;will be conducted&rdquo; &mdash; future tense, not retrospective confirmation that it had already occurred.</p>
+</div>
+
+<!-- INTERNATIONAL -->
+<p class="sec-h">International &mdash; latest</p>
+
+<div class="news-item fresh">
+  <p class="news-date"><span class="news-tag tag-fresh">new</span>9 May 2026 &mdash; Tenerife arrival</p>
+  <p class="news-body">MV Hondius docking at Granadilla port today. La Candelaria University Hospital has readied its High-Level Isolation Unit. WHO-led teams will board and assess all passengers individually. Epidemiologists will review individual exposure histories and interactions.</p>
+</div>
+
+<div class="news-item fresh">
+  <p class="news-date"><span class="news-tag tag-fresh">new</span>8&ndash;9 May &mdash; US repatriation</p>
+  <p class="news-body">CDC coordinating dedicated repatriation flight for 17 American passengers. Passengers monitored in at least 5 US states. Americans will arrive into a designated quarantine unit. CDC and State Dept in active coordination with Spanish authorities.</p>
+</div>
+
+<div class="news-item fresh">
+  <p class="news-date"><span class="news-tag tag-fresh">new</span>8 May &mdash; Canada</p>
+  <p class="news-body">Three Canadians self-isolating: two in Ontario, one in Quebec. One was not on the cruise but shared a return flight with two Canadians who were aboard. No symptoms reported.</p>
+</div>
+
+<div class="news-item fresh">
+  <p class="news-date"><span class="news-tag tag-fresh">updated</span>8 May &mdash; France</p>
+  <p class="news-body">French health ministry confirms 8 nationals identified as close contacts from the 25 Apr St Helena&ndash;Johannesburg flight &mdash; up from 1 previously reported. One displays mild symptoms; all others isolating. Diagnostic tests underway.</p>
+</div>
+
+<div class="news-item intl">
+  <p class="news-date"><span class="news-tag tag-intl">ARG</span>6 May 2026</p>
+  <p class="news-body">Index case route: Dutch couple arrived Argentina 27 Nov 2025, crossed Chile border multiple times, visited Neuqu&eacute;n and Misiones (both endemic zones), entered Uruguay 13 Mar, returned 27 Mar, boarded 1 Apr. Argentina reporting 101 hantavirus cases since Jun 2025 &mdash; roughly double prior-year rate. Rodent trapping along couple&rsquo;s route underway. No Ushuaia cases in recent decades.</p>
+</div>
+
+<div class="news-item intl">
+  <p class="news-date"><span class="news-tag tag-intl">NL</span>7&ndash;8 May 2026</p>
+  <p class="news-body">KLM flight attendant on the 25 Apr Johannesburg flight showing symptoms, isolated at Amsterdam UMC, being tested. If positive, she would be the first non-passenger case &mdash; a potential marker of human-to-human transmission outside the ship environment.</p>
+</div>
+
+<div class="news-item intl">
+  <p class="news-date"><span class="news-tag tag-intl">ZA</span>Ongoing</p>
+  <p class="news-body">South Africa contact-traced 60+ individuals linked to the confirmed case (Dutch female who died at Johannesburg hospital). Those contacted are under monitoring.</p>
+</div>
+
+<!-- WHY STILL SAILING -->
+<p class="sec-h">Why the ship kept sailing</p>
+<div class="infobox danger">
+  <strong>No country would take them.</strong> Cape Verde lacked capacity for a full evacuation. The Canary Islands president initially refused, citing COVID-era fears. There is no international maritime law that allows a ship to be forcibly stopped mid-ocean &mdash; the WHO IHR framework can coordinate but cannot compel a sovereign state to open its port. Spain&rsquo;s central government ultimately overruled the Canary Islands president under WHO pressure, citing legal and moral obligation. The passengers were hostages to a political and legal vacuum for over a week.
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  Sources: WHO &middot; Singapore CDA &middot; CNN &middot; ABC News Live &middot; NPR &middot; Time &middot; Oceanwide Expeditions &middot; VesselFinder &middot; Wikipedia (MV Hondius hantavirus outbreak)<br>
+  Compiled by Shariff &middot; 9 May 2026
+</div>
+
+</body>
+</html>
